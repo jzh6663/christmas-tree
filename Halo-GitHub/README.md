@@ -11,13 +11,13 @@
 
 ## 手动管理独立文件
 
-默认配置下可直接替换 photos/01.jpg 至 15.jpg，保持名称不变。文件较大时建议把音乐放到 music 文件夹，照片放到 photos 文件夹，在 config.js 里按顺序写相对路径。例如
+默认配置下可直接替换 photos/01.webp 至 41.webp，保持名称不变。文件较大时建议把音乐放到 music 文件夹，照片放到 photos 文件夹，在 config.js 里按顺序写相对路径。例如
 
 ~~~js
 window.WINTER = {
   scene: 'original',
   music: 'music/song.mp3',
-  photos: ['photos/01.jpg', 'photos/02.jpg', 'photos/friends.webp']
+  photos: ['photos/01.webp', 'photos/02.webp', 'photos/friends.webp']
 };
 ~~~
 

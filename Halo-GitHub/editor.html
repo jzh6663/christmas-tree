@@ -8,7 +8,7 @@
 <section><h2>树上照片</h2><label>整组替换<input hidden multiple type="file" id="all" accept="image/png,image/jpeg,image/webp"></label><label>追加照片<input hidden multiple type="file" id="add" accept="image/png,image/jpeg,image/webp"></label><button id="restore">恢复默认 15 张</button><p>点缩略图单张替换，用箭头排序。相框居中裁切，点开放大时显示完整照片。</p><div id="list"></div></section>
 <footer><button id="save">导出 config.js</button><span id="status" role="status"></span></footer>
 <script src="config.js"></script><script>
-const el=s=>document.querySelector(s),cfg=window.WINTER||{},defaults=Array.from({length:15},(_,i)=>'photos/'+String(i+1).padStart(2,'0')+'.jpg');
+const el=s=>document.querySelector(s),cfg=window.WINTER||{},defaults=Array.from({length:41},(_,i)=>'photos/'+String(i+1).padStart(2,'0')+'.webp');
 let files=cfg.photos?.length?[...cfg.photos]:defaults.slice(),music=cfg.music||'',pending=false;
 el('#scene').value=cfg.scene||'original';
 function updateMusic(){el('audio').src=music||'https://aurora-memory-tree.hardycake8192.chatgpt.site/music.m4a'}
