@@ -141,7 +141,7 @@ function revealHero(im,x,y,width,height,age,alpha,r,haloLimit){
  {const r=Math.min(haloLimit,Math.max(width*.59,height*.34));
  // Frost halo in the snow plane, behind the boots
  c.save();c.translate(x,y);
- const phase=age*.59+x*.015,pulse=.88+.12*sin(phase*1.7),unit=Math.max(.57,r/66);
+ const phase=age*2.4*.59+x*.015,pulse=.88+.12*sin(phase*1.7),unit=Math.max(.57,r/66);
  c.globalAlpha=alpha*pulse;
  c.save();c.scale(1,.214);
  glow(0,0,r*1.55,'#478bff99');
@@ -159,7 +159,7 @@ function revealHero(im,x,y,width,height,age,alpha,r,haloLimit){
  let dx=r*cos(a),dy=r*.20*sin(a);
  glow(dx,dy,10*unit,'#57dfffce');star(dx,dy,unit*(3.6+sin(a*4)),'#a4fcff')}
  for(let j=0;j<16;j++){
- let q=(j*.618+age*.21)%1,a=j*2.4+phase*.25;
+ let q=(j*.618+age*2.4*.21)%1,a=j*2.4+phase*.25;
  c.globalAlpha=alpha*sin(pi*q)*.83;
  disc(r*.96*cos(a),r*(.2*sin(a)-q*q*.49),unit*(j%3===0?1.16:.74),j%2?'#a6ffff':'#fff4cf')}
  c.restore();}
@@ -175,7 +175,7 @@ function revealHero(im,x,y,width,height,age,alpha,r,haloLimit){
  brush.clearRect(0,0,280,360);brush.drawImage(im,0,0,280,360);
  brush.globalCompositeOperation='destination-in';let band=brush.createLinearGradient(0,360*(1-p)-88,0,360*(1-p)+88);
  band.addColorStop(0,'rgba(255,255,255,'+p*.67+')');band.addColorStop(1,'#fff');brush.fillStyle=band;brush.fillRect(0,0,280,360);brush.globalCompositeOperation='source-over';
- c.globalAlpha=alpha*ease(age/.94);c.drawImage(silhouette,x-width/2,y-height,width,height)
+ c.globalAlpha=alpha;c.drawImage(silhouette,x-width/2,y-height,width,height)
  }else c.drawImage(im,x-width/2,y-height,width,height);
  c.restore();
 }
@@ -184,7 +184,7 @@ const palette=['#ffbc5e','#81edff','#ff79b5','#cab2ff','#fff7c8','#72ffd9'];
 function disc(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
 function ring(x,y,r,s,col){c.save();c.translate(x,y);c.scale(1,s);c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(0,0,r,0,7);c.stroke();c.restore()}
 function cast(u){
- const cycle=9,round=Math.floor((u-7)/cycle);
+ const cycle=9,fadeIn=2.4,fadeOut=2.4,round=Math.floor((u-7)/cycle);
  for(let k=Math.max(0,round-1);k<=round;k++)groups[k%4].forEach((id,i)=>{
  let age=u-7-cycle*k-[0,.32,.42,.10,.65,.97,1.07,.75][i],im=heroes[id];
  if(age<0||age>cycle||!im.naturalWidth)return;
@@ -196,8 +196,8 @@ function cast(u){
  let z=Math.min(w/448,h/775);height=(front?101:107)*z;width=Math.min(height*im.width/im.height,74*z);height=width*im.height/im.width;
  x=side<0?(inner?101:41)*z:w-(inner?101:41)*z;y=h-58-(front?0:79)*z-(inner?3:0);
  }
- let alpha=ease(age/.27)*ease((cycle-age)/.42),r=Math.max(width*.59,height*.34);
- revealHero(im,x,y,width,height,age*2.4,alpha,r,portrait?26.5*Math.min(w/448,h/775):61*scale);
+ let alpha=ease(age/fadeIn)*ease((cycle-age)/fadeOut),r=Math.max(width*.59,height*.34);
+ revealHero(im,x,y,width,height,age,alpha,r,portrait?26.5*Math.min(w/448,h/775):61*scale);
  })
 }
 const shellColors=[
