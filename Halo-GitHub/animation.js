@@ -135,10 +135,34 @@ function birth(u,drop){
  c.globalAlpha=fade;jewel(x,y,34+35*pulse+3*sin(u*5),u);
  c.globalAlpha=fade*ease((u-2.5)/1.9);wash(0,588,280,29,'#76ccff99');wash(0,588,126,10,'#ffe3af');
 }
-function revealHero(im,x,y,width,height,age,alpha,r){
+function revealHero(im,x,y,width,height,age,alpha,r,haloLimit){
  let p=ease((age-.22)/2.18),yy=y-height*p;
  c.save();c.globalAlpha=alpha;c.globalCompositeOperation='lighter';
- c.save();c.translate(x,y);c.scale(1,.18);glow(0,0,r*1.6,'#bbebff');c.restore();ring(x,y,r,.19,'#d5f4ffb0');
+ {const r=Math.min(haloLimit,Math.max(width*.59,height*.34));
+ // Frost halo in the snow plane, behind the boots
+ c.save();c.translate(x,y);
+ const phase=age*.59+x*.015,pulse=.88+.12*sin(phase*1.7),unit=Math.max(.57,r/66);
+ c.globalAlpha=alpha*pulse;
+ c.save();c.scale(1,.214);
+ glow(0,0,r*1.55,'#478bff99');
+ const ice=c.createRadialGradient(0,0,0,0,0,r*1.18);
+ for(const [at,color] of [[0,'#affaffbb'],[.54,'#4394ff29'],[.72,'#66edff56'],[.8,'#77eaffae'],[.85,'#8cbfff60'],[1,'#a174ff00']])ice.addColorStop(at,color);
+ c.fillStyle=ice;c.fillRect(-r*1.2,-r*1.2,r*2.4,r*2.4);c.restore();
+ function arc(k,start,len,line,color){
+ c.strokeStyle=color;c.lineWidth=unit*line;c.beginPath();c.ellipse(0,0,r*k,r*.20*k,0,start,start+len);c.stroke()}
+ arc(.88,0,2*pi,.78,'#bcfaffbc');arc(1,0,2*pi,1.24,'#adfaffdf');
+ arc(1.09,0,2*pi,.67,'#b099ffab');
+ for(let j=0;j<3;j++){
+ let a=phase+j*2*pi/3;
+ arc(1,a-.8,.8,2.1,'#72dfff94');arc(1,a-.31,.31,1.6,'#fff');
+ arc(.76,-a,.86,1,'#a0eeffbb');
+ let dx=r*cos(a),dy=r*.20*sin(a);
+ glow(dx,dy,10*unit,'#57dfffce');star(dx,dy,unit*(3.6+sin(a*4)),'#a4fcff')}
+ for(let j=0;j<16;j++){
+ let q=(j*.618+age*.21)%1,a=j*2.4+phase*.25;
+ c.globalAlpha=alpha*sin(pi*q)*.83;
+ disc(r*.96*cos(a),r*(.2*sin(a)-q*q*.49),unit*(j%3===0?1.16:.74),j%2?'#a6ffff':'#fff4cf')}
+ c.restore();}
  if(age<3.45){
  let f=1-ease((age-1.7)/1.75);c.globalAlpha=alpha*f;
  wash(x,yy,r*1.35,r*.36,'#ffdb899e');wash(x,y-height*.43,r,height*.88,'#54baff65');
@@ -173,7 +197,7 @@ function cast(u){
  x=side<0?(inner?101:41)*z:w-(inner?101:41)*z;y=h-58-(front?0:79)*z-(inner?3:0);
  }
  let alpha=ease(age/.27)*ease((cycle-age)/.42),r=Math.max(width*.59,height*.34);
- revealHero(im,x,y,width,height,age*2.4,alpha,r);
+ revealHero(im,x,y,width,height,age*2.4,alpha,r,portrait?26.5*Math.min(w/448,h/775):61*scale);
  })
 }
 const shellColors=[
