@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>雪夜星光 · 素材编辑</title>
+<style>
+*{box-sizing:border-box}body{background:linear-gradient(145deg,#07132c,#174467);color:#eaf4ff;max-width:1000px;margin:auto;padding:24px;font:15px/1.7 system-ui;min-height:100vh}h1,h2{color:#ffe3a4;margin:10px 0}h2{font-size:18px}p{color:#bcd4e9}section{border-top:1px solid #bedfff44;padding:16px 0}button,label,select{display:inline-block;font:inherit;cursor:pointer;background:#14375a;color:white;padding:7px 12px;border-radius:9px;border:1px solid #80a1bb;margin:3px}button:hover,label:hover{background:#345674}button:disabled{opacity:.4}#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:12px;margin-top:12px}article{background:#091d31;text-align:center;padding:9px;border-radius:12px}article button{font-size:13px;padding:4px 8px}img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;cursor:pointer}audio{display:block;max-width:100%;margin-top:10px}footer{position:sticky;bottom:0;background:#091e34;padding:12px}#save{background:#ffe1a6;color:#1e2d40;font-weight:bold}#status{padding-left:10px}
+</style>
+<h1>雪夜星光 · 素材编辑</h1><p>选择照片和音乐，导出后替换项目里的 config.js。素材只在本地处理，编辑器不会自动发布。</p>
+<section><h2>开场背景</h2><select id="scene"><option value="original">极光雪镇 · frame32</option><option value="city">雪山炉城</option></select></section>
+<section><h2>背景音乐</h2><label>选择音乐<input hidden id="music" type="file" accept="audio/*"></label><button id="resetMusic">使用原版在线音乐</button><audio controls preload="none"></audio></section>
+<section><h2>树上照片</h2><label>整组替换<input hidden multiple type="file" id="all" accept="image/png,image/jpeg,image/webp"></label><label>追加照片<input hidden multiple type="file" id="add" accept="image/png,image/jpeg,image/webp"></label><button id="restore">恢复默认 15 张</button><p>点缩略图单张替换，用箭头排序。相框居中裁切，点开放大时显示完整照片。</p><div id="list"></div></section>
+<footer><button id="save">导出 config.js</button><span id="status" role="status"></span></footer>
+<script src="config.js"></script><script>
+const el=s=>document.querySelector(s),cfg=window.WINTER||{},defaults=Array.from({length:15},(_,i)=>'photos/'+String(i+1).padStart(2,'0')+'.jpg');
+let files=cfg.photos?.length?[...cfg.photos]:defaults.slice(),music=cfg.music||'',pending=false;
+el('#scene').value=cfg.scene||'original';
+function updateMusic(){el('audio').src=music||'https://aurora-memory-tree.hardycake8192.chatgpt.site/music.m4a'}
+function read(f){return new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)})}
+async function change(input,fn){if(!input.files.length||pending)return;pending=true;el('#save').disabled=true;el('#status').textContent='读取中…';
+try{let data=await Promise.all([...input.files].map(read));if(input.id!=='music')await Promise.all(data.map(src=>{let i=new Image;i.src=src;return i.decode()}));fn(data);render()}catch{el('#status').textContent='读取失败，请检查格式。'}finally{input.value='';pending=false;el('#save').disabled=false}}
+function make(){return 'window.WINTER='+JSON.stringify({scene:el('#scene').value,music,photos:files})+';'}
+function render(){
+el('#list').replaceChildren();
+files.forEach((src,i)=>{let art=document.createElement('article'),img=new Image;img.src=src;img.alt='第 '+(i+1)+' 张';img.title='点此替换';
+img.onclick=()=>{let picker=document.createElement('input');picker.type='file';picker.accept=el('#all').accept;picker.onchange=()=>change(picker,a=>files[i]=a[0]);picker.click()};art.append(img,document.createTextNode((i+1)+' '));
+for(const [title,delta,off] of [['←',-1,!i],['→',1,i===files.length-1],['移除',0,files.length===1]]){let b=document.createElement('button');b.textContent=title;b.disabled=off;b.onclick=()=>{if(delta)[files[i],files[i+delta]]=[files[i+delta],files[i]];else files.splice(i,1);render()};art.append(b)}el('#list').append(art)});
+let mb=new Blob([make()]).size/1048576;el('#status').textContent=files.length+' 张照片 · '+mb.toFixed(2)+' MB'+(mb>23?' · 文件较大，建议压缩或用独立文件。':'')}
+el('#music').onchange=e=>change(e.target,a=>{music=a[0];updateMusic()});el('#resetMusic').onclick=()=>{music='';updateMusic();render()};
+el('#all').onchange=e=>change(e.target,a=>files=a);el('#add').onchange=e=>change(e.target,a=>files.push(...a));el('#restore').onclick=()=>{files=defaults.slice();render()};
+el('#save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([make()],{type:'text/javascript'}));a.download='config.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);el('#status').textContent='请用下载的文件替换项目里的 config.js，再刷新主页。'};
+updateMusic();render()
+</script></html>
