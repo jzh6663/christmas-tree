@@ -1,0 +1,42 @@
+#sleigh,#parcelView{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+#sleigh[hidden],#parcelView[hidden],#sleigh [hidden]{display:none}
+#stage.gifting main{height:80%;bottom:auto}
+#stage.gifting nav{bottom:auto;top:8px;z-index:3}
+#stage.gifting #tip,#stage.gifting #zoom{display:none}
+#stage.gifting #snow{z-index:1}
+#sleigh{top:80%;overflow:visible;background:linear-gradient(#071733,#27446b 45%,#10264a);isolation:isolate}
+#sleigh:before{content:"";position:absolute;inset:-17% -3% 0;border-radius:50% 50% 0 0/24% 24% 0 0;background:radial-gradient(ellipse at 30% 15%,#aacde677,transparent 48%),radial-gradient(ellipse at 75% 15%,#96d6ff66,transparent 45%),linear-gradient(#8da9cc,#385680 31%,#152d52 88%);box-shadow:0 -8px 24px #8bcfff40}
+#sleigh .parcel{position:absolute;pointer-events:auto;bottom:7%;width:var(--size);height:var(--size);min-height:38px;min-width:38px;transform:translateX(-50%);border:0;padding:0;background:none;touch-action:manipulation;animation:arrive .86s var(--delay) backwards}
+#sleigh .parcel:nth-child(3n+2){bottom:17%}
+.parcel:before{content:"";position:absolute;inset:70% -15% -6%;background:radial-gradient(ellipse,#08152cc9 12%,#94e1ff66 53%,transparent 71%)}
+.parcel svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px var(--tint));transition:transform .45s}
+.parcel:hover svg,.parcel:focus-visible svg{transform:translateY(-7%) scale(1.07)}
+.parcel .cap{transform-origin:50px 46px;transition:transform .55s cubic-bezier(.24,1.52,.5,1)}
+.parcel.open .cap{transform:translate(-13px,-17px) rotate(-18deg)}
+.parcel .inside,.parcel.open .seal{opacity:0}
+.parcel.open .inside{opacity:1}
+.parcel .seal{transition:opacity .45s,transform .6s;transform-origin:center}
+.parcel.free .seal{opacity:0;transform:scale(1.7) rotate(27deg)}
+.parcel.free:not(.open) svg{animation:levitate 1.9s infinite ease-in-out}
+.parcel.shake svg{animation:rattle .3s}
+#giftCount{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);color:#ffebba;text-align:center;font-size:clamp(11px,1.45vw,17px);text-shadow:0 1px 5px #00122e;white-space:nowrap}
+#giftCount em{display:block;letter-spacing:.12em;font:italic 1.2em Georgia;margin-top:3px}
+#giftNotice{position:absolute;top:-105%;left:50%;transform:translateX(-50%);background:#07152bed;border:1px solid #f7d99977;padding:9px 20px;border-radius:24px;color:#ffefce;white-space:nowrap;font-size:14px}
+#parcelView{z-index:8;pointer-events:auto;display:grid;place-items:center;background:radial-gradient(ellipse,#273655cf,#020b20ee);backdrop-filter:blur(5px);animation:giftFade .42s both}
+#parcelCard{font-size:var(--unit);text-align:center;color:#ffe7ac;text-shadow:0 2px 9px #07152e;animation:revealGift .72s both}
+#parcelCard h2{margin:0;font:normal 1.45em Georgia,"Microsoft Yahei",serif;letter-spacing:.12em}
+#parcelCard img{width:8.4em;height:8.4em;display:block;position:relative;margin:1em auto;filter:drop-shadow(0 0 1em var(--tint));animation:levitate 3s infinite}
+#parcelCard p{white-space:pre-line;font-size:.96em;color:#fff8e7;line-height:1.65;margin:.5em 0 1em}
+#parcelCard button{font-size:1em;background:linear-gradient(135deg,#fff5d0,#f3bd69);color:#342048;border:none;min-height:34px;padding:.55em 2.2em;letter-spacing:.12em}
+#stage #giftFX{position:absolute;pointer-events:none;z-index:9}
+#sleigh.busy .parcel{pointer-events:none}
+#stage.opening :is(nav,#album,#togglePhotos,#links){pointer-events:none}
+@keyframes arrive{from{translate:0 -275%;opacity:0;rotate:-14deg}75%{translate:0 5%}90%{translate:0 -6%}}
+@keyframes rattle{25%,75%{rotate:8deg}50%{rotate:-8deg}}
+@keyframes levitate{50%{translate:0 -9%}}
+@keyframes giftFade{from{opacity:0}}
+@keyframes revealGift{from{opacity:0;transform:translate(var(--fromX),var(--fromY)) rotate(-15deg) scale(.12)}75%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){#sleigh .parcel,#sleigh .parcel svg,#parcelView,#parcelCard,#parcelCard img{animation:none}}
+
+#stage.gifting #giftSwitch{background-color:#efc87833}
+#stage.gifting main{transform:none}

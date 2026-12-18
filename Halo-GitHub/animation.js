@@ -30,6 +30,7 @@ function resize(){
  stage?.classList.toggle('wide',wide);
  portrait=!wide&&w/winterHeight<=1.25;
  h=$('main').clientHeight;
+ window.winterGifts?.dimensions();
  d=Math.min(devicePixelRatio,mobile||portrait?(lowPower?1.15:1.5):2);
  S=Math.min(h/720,w/680);X=w/2;Y=(h-720*S)*.42;
  for(let a of [c,snow]){
@@ -398,7 +399,7 @@ for(let y=0;y<465;y+=4)for(let x=0;x<1800;x+=4)if(pixels[(y*1800+x)*4+3]>80)grai
 // Measure in stage coordinates so a CSS-rotated phone uses the same landing plane.
 function measureWishFloor(){
  const bar=$('nav');
- wishFloor=bar.offsetHeight && bar.offsetLeft<X+300*Math.min(w/1060,h/750)
+ wishFloor=bar.offsetHeight && bar.offsetTop>h/2 && bar.offsetLeft<X+300*Math.min(w/1060,h/750)
   ? Math.min(h,bar.offsetTop):h;
 }
 function wishLevel(unit){
@@ -829,7 +830,8 @@ function paint(){
 }
 function loop(now){if(now-last>=(mobile||portrait?31:15)){let dt=Math.min(.15,(now-last)/1000);last=now;let u=now/1000;snow.clearRect(0,0,w,winterHeight);snow.globalAlpha=active?ease(time/4):1;for(let i=0;i<155;i+=portrait?2:1){let x=(i*177.37+sin(u*.4+i)*21+w)%w,y=(i*187.39+u*(8+i%31)*(1+.45*(i%3)))%h;snow.fillStyle='rgba(255,255,255,'+(.17+.48*(i%9)/9)+')';snow.beginPath();snow.arc(x,y,.44+i%6*.19+(i%13===0?.95:0),0,7);snow.fill()}
 drawBursts(now);
-if(active&&viewer.hidden&&playing&&(!cinema||time<69)){time=cinema?Math.min(69,time+dt):time+dt;t+=dt;if((mobile||portrait)&&!lowPower&&time>1){slowFrames=Math.max(0,slowFrames+(dt>.049?1:-1));if(slowFrames>=14){lowPower=true;resize()}else paint()}else paint()}}requestAnimationFrame(loop)}
+window.winterGifts?.update();
+if(active&&viewer.hidden&&playing&&!window.winterGifts?.busy&&(!cinema||time<69)){time=cinema?Math.min(69,time+dt):time+dt;t+=dt;if((mobile||portrait)&&!lowPower&&time>1){slowFrames=Math.max(0,slowFrames+(dt>.049?1:-1));if(slowFrames>=14){lowPower=true;resize()}else paint()}else paint()}}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 const picture=$('#viewer img'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let photoOrigin,closing=false,flight=null,version=0;
@@ -906,8 +908,8 @@ $('#zoom').onclick=e=>e.target.textContent=body.classList.toggle('near')?'看全
 $('#again').onclick=e=>{playing=!playing;e.target.textContent=playing?'暂停星轨':'继续星轨'};
 function sound(on){$('#sound').textContent=on?'暂停音乐':'开启音乐';if(on)audio.play().catch(()=>{$('#sound').textContent='开启音乐'});else audio.pause()}
 $('#sound').onclick=()=>sound(audio.paused);
-$('#box').onclick=()=>{active=true;playing=true;time=t=0;paint();body.className='on';measureWishFloor();wake();sound(true);$('#again').textContent='暂停星轨';$('#zoom').textContent='看近景';$('#tip').textContent='致并肩度过寒冬的朋友们'};
-$('#replay').onclick=()=>{clearTimeout(quietTimer);cinema=false;bursts.length=0;scenery.style.scale='';scenery.style.translate='';body.className='';ready=active=false;sound(false);audio.currentTime=0;links.forEach(b=>b.hidden=true);c.clearRect(0,0,w,h)};
+$('#box').onclick=()=>{active=true;playing=true;time=t=0;window.winterGifts?.reset();paint();body.className='on';measureWishFloor();wake();sound(true);$('#again').textContent='暂停星轨';$('#zoom').textContent='看近景';$('#tip').textContent='致并肩度过寒冬的朋友们'};
+$('#replay').onclick=()=>{clearTimeout(quietTimer);cinema=false;bursts.length=0;scenery.style.scale='';scenery.style.translate='';body.className='';ready=active=false;window.winterGifts?.reset();sound(false);audio.currentTime=0;links.forEach(b=>b.hidden=true);c.clearRect(0,0,w,h)};
 
 // Preserve the original labels for screen readers and tooltips.
 const bar=$('nav'),root=document.documentElement;
