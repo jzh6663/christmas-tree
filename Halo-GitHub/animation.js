@@ -20,6 +20,7 @@ function preparePhoto(im){
 let lowPower=false,slowFrames=0;
 const stage=$('#stage');
 let winterHeight,turned=false,mobile=false;
+let wishFloor=Infinity;
 function resize(){
  w=stage?.clientWidth||innerWidth;
  winterHeight=stage?.clientHeight||innerHeight;
@@ -35,7 +36,7 @@ function resize(){
   a.canvas.width=w*d;a.canvas.height=(a===snow?winterHeight:h)*d;
   a.setTransform(d,0,0,d,0,0)
  }
- if(active)paint()
+ if(active){measureWishFloor();paint()}
 }
 resize();onresize=resize;
 window.visualViewport?.addEventListener('resize',resize);
@@ -322,12 +323,70 @@ flourish(193);
 const titleCanvas=document.querySelector('#titleArt');if(titleCanvas?.getContext)titleCanvas.getContext('2d').drawImage(letters,0,-85);
 let pixels=ink.getImageData(0,0,1800,465).data,grains=[];
 for(let y=0;y<465;y+=4)for(let x=0;x<1800;x+=4)if(pixels[(y*1800+x)*4+3]>80)grains.push([x/3-300,y/3-77,rand(),rand(),rand()]);
+// Measure in stage coordinates so a CSS-rotated phone uses the same landing plane.
+function measureWishFloor(){
+ const bar=$('nav');
+ wishFloor=bar.offsetHeight && bar.offsetLeft<X+300*Math.min(w/1060,h/750)
+  ? Math.min(h,bar.offsetTop):h;
+}
+function wishLevel(unit){
+ return Math.min(portrait?h-48*unit:h*.93,wishFloor-52*unit-3);
+}
+const touchdown=30.6;
+function wishPose(u,unit,end){
+ const p=ease((u-25.2)/(touchdown-25.2)),tilt=ease((u-27.7)/3.1);
+ const air=sin(pi*p),sway=ease((u-23.5)/1.3)*(1-p);
+ return {
+  cx:X+unit*(72*air*cos(3.6*p)+6*sway*sin(1.9*u)),
+  cy:lerp(portrait?Math.max(88,h*.125):h*.116,end,p)+unit*7*sway*sin(2.15*u),
+  sx:unit*(1-.105*air-.05*tilt),sy:unit*cos(.97*tilt),
+  roll:.072*air*cos(5*p)+.012*sway*sin(2*u),tilt
+ }
+}
+function wishDust(u,unit,end){
+ const age=u-touchdown;
+ c.save();c.globalCompositeOperation='lighter';
+ if(age> -1.6){
+  const light=ease((age+1.6)/1.6);
+  c.save();c.translate(X,end+12*unit);c.scale(unit,unit*.14);
+  c.globalAlpha=light*(.28+.045*sin(2*u)+.32*Math.exp(-age*age*5));
+  glow(0,0,322,'#92daff');c.restore();
+ }
+ if(age>=0 && age<1.65){
+  const t=age/1.65,r=1-(1-t)**3;
+  c.globalAlpha=.58*(1-t)**2;c.strokeStyle='#c0edff';c.lineWidth=Math.max(.7,unit);
+  c.beginPath();c.ellipse(X,end+11*unit,(38+295*r)*unit,(3+36*r)*unit,0,0,2*pi);c.stroke();
+ }
+ if(u>24.5 && age<1.8){
+  const count=mobile?68:126;
+  for(let j=0;j<count;j++){
+   const [x,y,a,b,g]=grains[(j*337)%grains.length];
+   let px,py,alpha;
+   if(age>=0 && j%2===0){
+    const t=clamp(age/(.8+b)),side=x<0?-1:1;
+    px=X+unit*(x*.65+side*(80+110*a)*(2*t-t*t));
+    py=end+unit*(12+(g-.5)*32*t-(24+48*b)*sin(pi*t));
+    alpha=(1-t)*.92
+   }else{
+    const t=(u*.83+a)%1,pose=wishPose(u-t*.86,unit,end);
+    px=pose.cx+x*pose.sx+unit*30*t*sin(5*t+g*6);
+    py=pose.cy+y*pose.sy+unit*t*(b>.76?115:-42);
+    alpha=sin(pi*t)*ease((u-24.5)/1.2)*(1-ease((age+.2)/1.35))
+   }
+   if(alpha<=.01||py>end+36*unit)continue;
+   c.globalAlpha=alpha;
+   if(j%13===0)star(px,py,4*unit+1);
+   else{c.fillStyle=g>.68?'#ffe2a3':'#c7eeff';const size=Math.max(.85,unit*(1+2*b));c.fillRect(px,py,size,size)}
+  }
+ }
+ c.restore()
+}
 function wish(u){
  if(u<19.8)return;
- let land=ease((u-25)/4.8),flat=ease((u-28.6)/2.5),end=portrait?h-29:h*.937,cy=lerp(portrait?Math.max(88,h*.125):h*.116,end,land),unit=Math.min(w/(portrait?710:1060),h/750),sx=unit*lerp(1,portrait?.86:.86,land)*(1+flat*.16),sy=unit*(1-.32*flat);
+ const unit=Math.min(w/(portrait?710:1060),h/750),end=wishLevel(unit);
+ const {cx,cy,sx,sy,roll,tilt}=wishPose(u,unit,end);
+ wishDust(u,unit,end);
  c.save();c.globalCompositeOperation='lighter';
- if(flat>0){c.globalAlpha=.55*flat;c.save();c.translate(X,end);c.scale(1,.13);glow(0,0,sx*345,'#99d7ff');c.restore()}
- c.globalAlpha=1;
  if(u<24.16)for(let [x,y,a,b,g] of grains){if(portrait&&g>.46)continue;
  let src=fireworks[Math.floor(a*14)],age=u-19.8-a*1.25;if(age<0)continue;
  let p=ease((age-.47)/2.1),r=(1-p)*Math.min(w,h)*.16*b*(1-Math.exp(-age*4)),angle=g*6.283;
@@ -337,11 +396,14 @@ function wish(u){
  }
  c.restore();
  if(u>23.18){
- c.save();c.translate(X,cy);c.scale(sx,sy);c.globalAlpha=ease((u-23.18)/.74);
+ c.save();c.translate(cx,cy);c.rotate(roll);c.scale(sx,sy);
+ const shine=ease((u-23.18)/.74)*(1-tilt*.07*(1+sin(2*u)));
+ c.globalAlpha=shine;
  c.shadowColor='#331738';c.shadowBlur=portrait?0:7;c.shadowOffsetY=3;c.drawImage(letters,-300,-77,600,155);
  c.shadowOffsetY=0;c.shadowColor='#74beff';c.shadowBlur=portrait?0:9;c.drawImage(letters,-300,-77,600,155);
  c.shadowBlur=0;c.globalCompositeOperation='lighter';
- for(let j=0;j<12;j++){let [x,y]=grains[(j*187)%grains.length];let q=sin(2.35*u+j*5.75);if(q>.4)star(x,y,11*q)}
+ for(let j=0;j<12;j++){let [x,y]=grains[(j*187)%grains.length];let q=sin(2.35*u+j*5.75);
+ if(q>.4){c.globalAlpha=shine*ease((q-.4)/.6);star(x,y,10*q)}}
  c.restore()}
 }
 const entry=-Math.asin(208/264)/(12*pi);
@@ -472,6 +534,13 @@ function paint(){
  Y=top-78*scaleY;
  }
  let space=(ease((u-18.7)/4.3)-ease((u-25.4)/3.7))*(portrait?Math.max(.065,(Math.max(88,h*.125)+Math.min(w/710,h/750)*70+scaleX*65-Y-78*scaleY)/(508*scaleY)):.166);
+ // Keep the bottom photo clear of the inscription as it settles.
+ if(mobile && !portrait && u>25){
+  const unit=Math.min(w/1060,h/750);
+  const room=wishLevel(unit)-84*unit-Y;
+  const fit=lerp(1,Math.max(.68,Math.min(1,room/(588*scaleY))),ease((u-25)/4.8));
+  scaleX*=fit;scaleY*=fit
+ }
  Y+=space*scaleY*586;scaleY*=1-space;
  c.clearRect(0,0,w,h);c.fillStyle='rgba(1,3,12,'+(1-reveal)+')';c.fillRect(0,0,w,h);
  atmosphere(u,reveal);sky(u);cast(u);
@@ -597,7 +666,7 @@ $('#zoom').onclick=e=>e.target.textContent=body.classList.toggle('near')?'看全
 $('#again').onclick=e=>{playing=!playing;e.target.textContent=playing?'暂停星轨':'继续星轨'};
 function sound(on){$('#sound').textContent=on?'暂停音乐':'开启音乐';if(on)audio.play().catch(()=>{$('#sound').textContent='开启音乐'});else audio.pause()}
 $('#sound').onclick=()=>sound(audio.paused);
-$('#box').onclick=()=>{active=true;playing=true;time=t=0;paint();body.className='on';sound(true);$('#again').textContent='暂停星轨';$('#zoom').textContent='看近景';$('#tip').textContent='致并肩度过寒冬的朋友们'};
+$('#box').onclick=()=>{active=true;playing=true;time=t=0;paint();body.className='on';measureWishFloor();sound(true);$('#again').textContent='暂停星轨';$('#zoom').textContent='看近景';$('#tip').textContent='致并肩度过寒冬的朋友们'};
 $('#replay').onclick=()=>{body.className='';ready=active=false;sound(false);audio.currentTime=0;links.forEach(b=>b.hidden=true);c.clearRect(0,0,w,h)};
 
 audio.src=custom.music||'https://aurora-memory-tree.hardycake8192.chatgpt.site/music.m4a';
