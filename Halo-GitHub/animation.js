@@ -224,7 +224,12 @@ function cast(u){
  let scale=Math.min(h/720,w/1280),height=scale*[192,211,216,198,193,174,175,187][i];
  let width=Math.min(height*im.width/im.height,152*scale);height=width*im.height/im.width;
  let x=X+side*(w*.5-(inner?222:84)*scale),y=h-(front?49:172)*scale;
- if(portrait){
+ if(mobile && w>=winterHeight){
+  // Anchor both pairs to the same 1280 × 720 snow scene as the tree.
+  const column=(inner?382:524)+(front?6:-6);
+  x=X+side*column*scale;
+  y=h-(front?66:204)*scale;
+ }else if(portrait){
  let z=Math.min(w/448,h/775);height=(front?101:107)*z;width=Math.min(height*im.width/im.height,74*z);height=width*im.height/im.width;
  x=side<0?(inner?101:41)*z:w-(inner?101:41)*z;y=h-58-(front?0:79)*z-(inner?3:0);
  }
