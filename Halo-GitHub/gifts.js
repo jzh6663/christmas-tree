@@ -35,6 +35,10 @@ function balloon([id,name,light,dark,ribbon]){
  <circle cx="50" cy="96" r="3" fill="#fff1be"/>
  </svg>`
 }
+window.addEventListener('winter-media',()=>{
+ const pic=card.querySelector('img');
+ if(pic.dataset.prize)pic.src=window.winterMedia.gifts[Number(pic.dataset.prize)-1]
+});
 function present([id,name,light,dark,ribbon]){
  const lock=id===3?'<g class="seal" stroke="#91531d" stroke-width="2"><path d="M6 51L94 82M6 82L94 51" stroke="#ffe18d" stroke-width="6" stroke-dasharray="7 2"/><path d="M42 65V56a8 8 0 0 1 16 0v9" fill="none" stroke="#ffe693" stroke-width="5"/><rect x="36" y="59" width="28" height="21" rx="4" fill="#ffce61"/><path d="M50 65v9" stroke-width="5" stroke="#553066"/></g>':'';
  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
@@ -149,7 +153,10 @@ async function openBox(prize,b){
  const fresh=!opened.has(id);
  firstGrand=fresh&&id===3;current=b;notice.hidden=true;setBusy(true);
  const prizeImage=card.querySelector('img');
- prizeImage.src='gifts/0'+id+'-999.png';prizeImage.alt=id===3?'紫色晶石 ×999':name+'礼盒道具 ×999';
+ const original='gifts/0'+id+'-999.png';
+ prizeImage.dataset.prize=String(id);
+ prizeImage.onerror=()=>{prizeImage.onerror=null;prizeImage.src=original};
+ prizeImage.src=window.winterMedia?.gifts[id-1]||original;prizeImage.alt=id===3?'紫色晶石 ×999':name+'礼盒道具 ×999';
  if(fresh){
   b.classList.add('shake');await wait(310);b.classList.remove('shake');
   b.classList.add('open');opened.add(id);count();

@@ -14,7 +14,7 @@ if(preview){
    im.sheet=preview;im.tx=i%7*96;im.ty=Math.floor(i/7)*96;
    im.failed=false
   });
-  if(!viewer.hidden&&albumCanvas.parentNode&&!fullPhoto)displayPhoto(photos[idx],null);
+  if(!viewer.hidden&&mobile&&!showingOriginal&&!bundled(idx))picture.src=previewFrame(photos[idx]);
   if(active&&!playing)paint()
  };
  preview.fetchPriority='high';
@@ -23,7 +23,7 @@ if(preview){
 let pendingPhotos=0;
 function preparePhoto(im){
  if(im.sheet||pendingPhotos>=2||im.retryAt>performance.now())return;
- if(preview&&!preview.complete&&time<10)return;
+ if(preview&&!preview.complete&&time<10&&!im.local)return;
  if(im.naturalWidth!==undefined||im.loading||im.thumb)return;
  im.loading=true;pendingPhotos++;
  const pic=new Image();
@@ -38,7 +38,7 @@ function preparePhoto(im){
   im.attempts=(im.attempts||0)+1;
   im.retryAt=performance.now()+Math.min(30000,1500*2**im.attempts)
  };
- pic.src=im.attempts&&im.src.startsWith("photos/")?im.src+"?retry="+im.attempts:im.src
+ pic.src=im.local&&!im.attempts?im.local:im.attempts&&im.src.startsWith("photos/")?im.src+"?retry="+im.attempts:im.src
 }
 let lowPower=false,slowFrames=0;
 const stage=$('#stage');
@@ -60,7 +60,7 @@ function resize(){
   a.canvas.width=w*d;a.canvas.height=(a===snow?winterHeight:h)*d;
   a.setTransform(d,0,0,d,0,0)
  }
- if(active){measureWishFloor();paint();if(!viewer.hidden&&albumCanvas.parentNode)fitAlbum()}
+ if(active){measureWishFloor();paint();if(!viewer.hidden&&mobile)fitAlbum()}
 }
 resize();onresize=resize;
 window.visualViewport?.addEventListener('resize',resize);
@@ -947,12 +947,12 @@ function fly(back){
  },n*(back?68:90));
  return flight
 }
-// Draw the already visible tile synchronously; an outstanding request never hides it.
-const albumCanvas=document.createElement('canvas');
-albumCanvas.id='albumPhoto';
-albumCanvas.setAttribute('role','img');
-const albumBrush=albumCanvas.getContext('2d');
-let largeRequest=null,albumTimer,fullPhoto=null;
+// The page carries a full-frame JPEG for each default photo. Only swap
+// in a network original when it has actually decoded for the current slide.
+function bundled(index){
+ return custom.photos?.length?null:window.winterMedia?.photos[index]
+}
+let largeRequest=null,albumTimer,showingOriginal=false;
 function cancelLarge(){
  clearTimeout(albumTimer);
  if(largeRequest){
@@ -961,60 +961,49 @@ function cancelLarge(){
  }
 }
 function fitAlbum(){
- const ratio=albumCanvas.width/albumCanvas.height;
- const width=Math.min(760,w*.85-14,Math.max(60,winterHeight-113)*ratio);
- albumCanvas.style.width=(width+14)+'px';
- albumCanvas.style.height=(width/ratio+26)+'px'
+ const ratio=picture.naturalWidth/Math.max(1,picture.naturalHeight)||1.94;
+ picture.style.width=Math.floor(Math.min(760,w*.86,(winterHeight-110)*ratio+10))+'px'
 }
-function displayPhoto(im,full){
- const ratio=full?full.naturalWidth/full.naturalHeight:1;
- const edge=full?Math.min(1350,Math.max(full.naturalWidth,full.naturalHeight)):192;
- albumCanvas.width=Math.max(1,Math.round(edge*Math.min(1,ratio)));
- albumCanvas.height=Math.max(1,Math.round(edge/Math.max(1,ratio)));
- const W=albumCanvas.width,H=albumCanvas.height;
- if(full)albumBrush.drawImage(full,0,0,W,H);
- else if(im.sheet)albumBrush.drawImage(im.sheet,im.tx,im.ty,96,96,0,0,W,H);
- else if(im.thumb)albumBrush.drawImage(im.thumb,0,0,W,H);
- else{
-  albumBrush.fillStyle='#132944';albumBrush.fillRect(0,0,W,H);
-  albumBrush.fillStyle='#ffedc5';albumBrush.font='13px sans-serif';albumBrush.textAlign='center';
-  albumBrush.fillText('正在载入照片…',W/2,H/2)
- }
- fitAlbum()
+function previewFrame(im){
+ if(bundled(idx))return bundled(idx);
+ if(!im.sheet&&!im.thumb)return '';
+ const tile=document.createElement('canvas');tile.width=tile.height=96;
+ const gc=tile.getContext('2d');
+ if(im.sheet)gc.drawImage(im.sheet,im.tx,im.ty,96,96,0,0,96,96);
+ else gc.drawImage(im.thumb,0,0,96,96);
+ return tile.toDataURL()
 }
-function phonePhoto(im,ticket,first){
- cancelLarge();fullPhoto=null;
- albumCanvas.setAttribute('aria-label','圣诞回忆 '+(idx+1));
- displayPhoto(im,null);
- const counter=$('#viewer span'),number=(idx+1)+' / '+photos.length;
- if(!reduced.matches)albumCanvas.animate?.([
-  {transform:first?'scale(.83) rotate(-3deg)':'scale(.97)'},{transform:'none'}
- ],{duration:first?270:140,easing:'ease-out'});
- function fetchFull(attempt){
-  const img=largeRequest=new Image();
-  img.fetchPriority='high';img.decoding='async';
-  function fail(){
-   if(ticket!==version||img!==largeRequest)return;
-   cancelLarge();
-   if(!attempt&&im.src.startsWith('photos/')){fetchFull(1);return}
-   counter.textContent=number+(im.sheet||im.thumb?' · 预览':' · 加载失败');
-   if(!im.sheet&&!im.thumb){
-    albumBrush.clearRect(0,0,192,192);albumBrush.fillStyle='#26354b';
-    albumBrush.fillText('轻点照片重试',96,96)
-   }
-  }
-  img.onload=()=>{
-   if(ticket!==version||img!==largeRequest)return;
-   clearTimeout(albumTimer);largeRequest=null;
-   fullPhoto=img;displayPhoto(im,img);counter.textContent=number
-  };
-  img.onerror=fail;
-  albumTimer=setTimeout(fail,attempt?9500:5500);
-  img.src=attempt?im.src+'?retry='+ticket:im.src
- }
- fetchFull(0)
+function phonePhoto(im,ticket){
+ cancelLarge();showingOriginal=false;
+ picture.classList.add('phoneStill');picture.style.visibility='visible';
+ picture.alt='圣诞回忆 '+(idx+1);
+ picture.onload=fitAlbum;
+ picture.onerror=()=>{
+  if(version!==ticket)return;
+  picture.onerror=null;
+  const local=previewFrame(im);
+  if(local&&picture.getAttribute('src')!==local)picture.src=local;
+  else picture.alt='照片暂时无法加载，轻点重试'
+ };
+ picture.src=previewFrame(im)||im.src;
+ fitAlbum();
+ const request=largeRequest=new Image();
+ request.decoding='async';request.fetchPriority='high';
+ request.onload=async()=>{
+  try{await request.decode?.()}catch{return}
+  if(ticket!==version||request!==largeRequest||!request.naturalWidth)return;
+  clearTimeout(albumTimer);largeRequest=null;showingOriginal=true;
+  picture.src=request.src
+ };
+ request.onerror=()=>{if(request===largeRequest)cancelLarge()};
+ albumTimer=setTimeout(()=>{if(request===largeRequest)cancelLarge()},12000);
+ request.src=im.src
 }
-albumCanvas.onclick=()=>{if(!fullPhoto&&!largeRequest)show(idx)};
+picture.onclick=()=>{if(mobile&&!showingOriginal&&!largeRequest)show(idx)};
+window.addEventListener('winter-media',()=>{
+ if(phone)photos.forEach((im,i)=>{im.local=bundled(i)});
+ if(!viewer.hidden&&mobile&&!showingOriginal&&bundled(idx))picture.src=bundled(idx)
+});
 function show(i,source){
  if(closing)return;
  release();
@@ -1026,11 +1015,11 @@ function show(i,source){
  idx=(i+photos.length)%photos.length;
  $('#viewer span').textContent=(idx+1)+' / '+photos.length;
  if(mobile){
-  if(picture.parentNode)picture.replaceWith(albumCanvas);
+
   stage.classList.add('reading');
-  phonePhoto(photos[idx],ticket,first);return
+  phonePhoto(photos[idx],ticket);return
  }
- if(albumCanvas.parentNode)albumCanvas.replaceWith(picture);
+ picture.classList.remove('phoneStill');picture.style.width='';
  picture.style.visibility='hidden';
  picture.onload=()=>{
   if(ticket!==version)return;
@@ -1058,8 +1047,8 @@ function show(i,source){
 }
 async function dismiss(){
  if(closing||viewer.hidden)return;
- closing=true;++version;cancelLarge();fullPhoto=null;stage.classList.remove("reading");
- if(picture.parentNode&&picture.naturalWidth&&picture.style.visibility!=='hidden'){
+ closing=true;++version;cancelLarge();showingOriginal=false;stage.classList.remove("reading");
+ if(!mobile&&picture.parentNode&&picture.naturalWidth&&picture.style.visibility!=='hidden'){
   const anim=flight?.playState==='running'?flight:fly(true);
   if(anim){
    if(anim.effect.getTiming().direction==='normal')anim.reverse();
