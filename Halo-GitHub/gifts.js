@@ -17,6 +17,24 @@ stage.insertAdjacentHTML('beforeend','<div id="parcelView" hidden role="dialog" 
 const modal=$('#parcelView'),fx=$('#giftFX'),ctx=fx.getContext('2d'),card=$('#parcelCard');
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,reduced.matches?0:ms));
 let busy=false,visible=false,off=false,current,noticeTimer,firstGrand=false;
+// Keep the rope and the gift in one moving hit target.
+function balloon([id,name,light,dark,ribbon]){
+ return `<svg class="balloon" viewBox="0 0 100 147" aria-hidden="true">
+ <defs>
+  <radialGradient id="air${id}" cx="33%" cy="25%" r="78%">
+   <stop stop-color="#fff" stop-opacity=".93"/><stop offset=".29" stop-color="${light}"/>
+   <stop offset=".82" stop-color="${dark}"/><stop offset="1" stop-color="${light}"/>
+  </radialGradient>
+ </defs>
+ <path d="M50 97 Q44 113 22 159 M50 97 Q58 118 79 159 M50 97 Q54 122 47 149" stroke="#fff1c5" stroke-width="1.65" fill="none"/>
+ <path d="M50 94 C34 92 9 63 9 40 C9 -10 91 -10 91 40 C91 64 67 92 50 94Z" fill="url(#air${id})" stroke="#fff4cfaa" stroke-width="1.5"/>
+ <path d="M15 61 Q50 86 85 61 M22 72 Q50 92 78 72" stroke="${ribbon}" stroke-width="1.5" fill="none"/>
+ <path d="M49 92L43 101Q50 104 57 101L51 92" fill="${light}"/>
+ <path d="M20 36Q22 22 33 17" stroke="white" stroke-opacity=".7" fill="none" stroke-width="5" stroke-linecap="round"/>
+ <path d="M50 30L53 43L65 46L53 49L50 62L47 49L35 46L47 43Z" fill="#fff7d6"/>
+ <circle cx="50" cy="96" r="3" fill="#fff1be"/>
+ </svg>`
+}
 function present([id,name,light,dark,ribbon]){
  const lock=id===3?'<g class="seal" stroke="#91531d" stroke-width="2"><path d="M6 51L94 82M6 82L94 51" stroke="#ffe18d" stroke-width="6" stroke-dasharray="7 2"/><path d="M42 65V56a8 8 0 0 1 16 0v9" fill="none" stroke="#ffe693" stroke-width="5"/><rect x="36" y="59" width="28" height="21" rx="4" fill="#ffce61"/><path d="M50 65v9" stroke-width="5" stroke="#553066"/></g>':'';
  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
@@ -36,9 +54,9 @@ function present([id,name,light,dark,ribbon]){
 }
 order.forEach((prize,i)=>{
  const [id,name,tint]=prize,b=document.createElement('button');
- b.className='parcel';b.innerHTML=present(prize);
+ b.className='parcel';b.innerHTML=balloon(prize)+present(prize);
  b.setAttribute('aria-label',name+'礼盒'+(id===3?'，集齐其他五份后解锁':''));
- b.style.cssText='left:'+ [12,24,36,64,76,88][i]+'%;--delay:'+i*.095+'s;--tint:'+tint;
+ b.style.cssText='--delay:'+i*.095+'s;--drift:'+(4.2+i*.33)+'s;--tint:'+tint;
  b.onclick=()=>openBox(prize,b);boxes.set(id,b);layer.append(b)
 });
 layer.insertAdjacentHTML('beforeend','<div id="giftCount" aria-live="polite"></div><div role="status" id="giftNotice" hidden></div>');
@@ -48,11 +66,22 @@ function say(msg){
  noticeTimer=setTimeout(()=>notice.hidden=true,2800)
 }
 function count(){
+ toggle.dataset.count=opened.size+'/6';
  $('#giftCount').innerHTML=(opened.size===6?'全部收齐':opened.size===5?'大奖已解锁':'轻点拆礼物')+'<em>'+opened.size+' / 6</em>'
 }
-function locationOf(b){return point(b)}
+function locationOf(b){return point(b.lastElementChild)}
 function dimensions(){
- layer.style.setProperty('--size',Math.min(w*.107,winterHeight*.19,144)+'px');
+ const size=Math.min(w*.074,h*.148,104);
+ layer.style.setProperty('--size',size+'px');
+ // Mirror the slots around the tree, keeping the two corner controls clear.
+ order.forEach(([id],i)=>{
+  const slot=i<3?i:5-i,button=boxes.get(id);
+  const edge=Math.max(12+size*.68,w*.066);
+  const offset=edge+(w*.278-edge)*slot/2;
+  button.style.left=(i<3?offset:w-offset)+'px';
+  const belowButton=offset-size*.58<65;
+  button.style.top=Math.max(belowButton?60:9,h*[.119,.036,.094][slot])+'px'
+ });
  modal.style.setProperty('--unit',Math.min(21,winterHeight/19,w/23)+'px');
 }
 
@@ -78,7 +107,7 @@ function lights(kind,button,id,duration){
    sources.forEach(([a,b],j)=>{
     for(let i=0;i<32;i++){
      const p=clamp((t-.035*j-.005*i)/.65);
-     flare(lerp(a,x,p),lerp(b,y,p)-sin(pi*p)*unit*(.26+.066*j),3.4-i*.083,palette[j],sin(pi*p)**.4)
+     flare(lerp(a,x,p),lerp(b,y,p)-sin(pi*p)*Math.min(a===x?0:Math.min(b,y)*.63,unit*(.18+.04*j)),3.4-i*.083,palette[j],sin(pi*p)**.4)
     }
    });
    flare(W/2,H*.37,unit*.3,'#ffc754',.17*sin(t*pi))
@@ -101,7 +130,7 @@ function lights(kind,button,id,duration){
    const a=i*2.4+(id===6?p*3:0),r=unit*(.08+.22*(i%9)/9)*(1-(1-p)**3);
    const tint=id===3?palette[i%5]:i%3?button.style.getPropertyValue('--tint'):'#fff2ad';
    const dx=id===4?sin(a)*unit*.055:r*cos(a);
-   const dy=id===4?-unit*p*.75*(i%11)/11:r*sin(a)-p*unit*.18;
+   const dy=id===4?-y*p*.86*(i%11)/11:r*sin(a)-p*unit*.075;
    flare(x+dx,y+dy,1+i%4*.55,tint,sin(pi*p))
   }
   requestAnimationFrame(draw)
