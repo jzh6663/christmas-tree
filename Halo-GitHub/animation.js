@@ -671,7 +671,7 @@ function dedication(sec){
  if(sec<51||sec>66)return;
  const alpha=ease((sec-51)/1.6)*(1-ease((sec-63)/3));
  const size=Math.min(26,w/21,h/13.6);
- const lines=['我们来自不同的地方，','却在同一片冰雪中相遇。','从初入雪原，到并肩作战，','谢谢你们陪我度过每一个寒冬。','愿炉火不熄，愿友谊长存。','圣诞快乐，我的盟友们。'];
+ const lines=['从天南海北出发，','在同一片雪原相遇。','一路并肩作战，','也一起守过许多个雪夜。','愿炉火不熄，愿友谊长存。','盟友们，圣诞快乐！'];
  c.save();c.fillStyle='#031127';c.globalAlpha=.84*alpha;c.fillRect(0,0,w,h);
  c.translate(X,h*.48);c.textAlign='center';c.textBaseline='middle';
  c.shadowColor='#061226';c.shadowBlur=6;
