@@ -48,9 +48,41 @@ h1{width:min(94%,355px)}
  -webkit-mask-image:linear-gradient(transparent max(0%,69% - 35vw),black calc(69% - 20vw),black calc(69% + 3vw),transparent calc(69% + 8vw));
  mask-image:linear-gradient(transparent max(0%,69% - 35vw),black calc(69% - 20vw),black calc(69% + 3vw),transparent calc(69% + 8vw))}
 }
+
+#stage{position:fixed;inset:0;isolation:isolate;overflow:hidden}
+#stage main,#stage #snow,#stage #viewer{position:absolute}
+#stage main{overflow:hidden}
+#stage #scene{position:absolute}
+#veil{z-index:5}
+.on #veil{pointer-events:none}
+#guide{display:none}
+@keyframes turnPhone{0%,20%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse),(orientation:portrait) and (max-width:600px){
+ #stage{width:100vh;width:100dvh;height:100vw;inset:0 auto auto 100%;transform-origin:0 0;transform:rotate(90deg)}
+ #guide{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:13px;color:#ffedbc}
+ #guide::before{content:"";width:10px;height:18px;border:1.5px solid;border-radius:3px;animation:turnPhone 2.6s ease-in-out infinite}
+ #box{overflow:auto;padding:12px 0}
+ #box svg{max-height:15dvh}
+ #box h1{margin:2dvh 0}
+}
+#stage.wide main{height:100%;background-size:contain;background-repeat:no-repeat;background-position:center}
+#stage.wide main::before,#stage.wide main::after{content:"";position:absolute;inset:0;background:inherit;pointer-events:none;mask-image:none;-webkit-mask-image:none}
+#stage.wide main::before{background-size:cover;filter:blur(16px) brightness(.68);transform:scale(1.1);z-index:-2}
+#stage.wide main::after{z-index:-1}
+#stage.wide nav{height:auto;left:50%;right:auto;transform:translateX(-50%);bottom:max(5px,env(safe-area-inset-bottom));background:none;gap:6px}
+#stage.wide nav button,#stage.wide #album,#stage.wide #togglePhotos{padding:6px 10px;font-size:12px;min-height:34px;white-space:nowrap}
+#stage.wide #album,#stage.wide #togglePhotos{width:auto;top:max(7px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));transform:none}
+#stage.wide #togglePhotos{left:auto;right:max(12px,env(safe-area-inset-right))}
+#stage.wide #zoom,#stage.wide #tip{display:none}
+#stage #viewer{z-index:4;background:#020916a8;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);gap:12px}
+#stage #viewer img{flex:none;max-width:86%;max-height:calc(100% - 74px);padding:7px 7px 22px;border:none;background:linear-gradient(155deg,#fffef7,#f5ead6);box-shadow:0 14px 44px #01081599,0 0 35px #ffe3a528;animation:drift 5s ease-in-out infinite}
+#viewer #close{z-index:2;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
+#viewer .glint{position:absolute;pointer-events:none;color:#ffe495;text-shadow:0 0 7px #ffae34;line-height:1}
+@keyframes drift{50%{transform:translateY(-4px) rotate(.5deg)}}
+@media(prefers-reduced-motion:reduce){#stage #viewer img,#guide::before{animation:none}}
 </style>
-<main><canvas id="scene"></canvas><div id="links"></div></main><div id="tip">致并肩度过寒冬的朋友们</div><button id="album">查看相册</button><button id="togglePhotos">隐藏照片</button><button id="zoom">看近景</button><nav><button id="replay">重看开场</button><button id="sound">暂停音乐</button><button id="again">暂停星轨</button></nav>
-<div id="veil"><button id="box" aria-label="打开圣诞礼物"><svg viewBox="0 0 140 105" fill="none" stroke="#cce6f5" stroke-width="2.7"><rect x="24" y="31" width="92" height="18" rx="4"/><path d="M31 49V93Q31 98 36 98H104Q109 98 109 93V49"/><path stroke="#ffe49c" d="M70 98V31C47 31 33 20 44 11Q55 3 70 31C85 3 96 4 100 14Q102 29 70 31"/><text y="24" x="3" stroke="none" fill="#ffe5a4" font-size="28">✦</text><text x="111" y="22" stroke="none" fill="#ffe5a4" font-size="20">✦</text><text x="119" y="70" stroke="none" fill="#ffe5a4" font-size="18">✦</text></svg><h1 aria-label="Merry Christmas"><canvas width="1800" height="300" id="titleArt"></canvas></h1><hr><strong>是否打开这份圣诞礼物？</strong><small>送给《无尽冬日》的盟友们 · 记得开声音</small><b>打开礼物</b></button></div>
+<div id="stage"><main><canvas id="scene"></canvas><div id="links"></div></main><div id="tip">致并肩度过寒冬的朋友们</div><button id="album">查看相册</button><button id="togglePhotos">隐藏照片</button><button id="zoom">看近景</button><nav><button id="replay">重看开场</button><button id="sound">暂停音乐</button><button id="again">暂停星轨</button></nav>
 <canvas id="snow"></canvas><div id="viewer" role="dialog" aria-label="圣诞回忆" hidden><button id="close" aria-label="关闭">×</button><img alt="圣诞回忆"><div><button id="prev" aria-label="上一张">←</button><span></span><button id="next" aria-label="下一张">→</button></div></div>
+</div><div id="veil"><button id="box" aria-label="打开圣诞礼物"><svg viewBox="0 0 140 105" fill="none" stroke="#cce6f5" stroke-width="2.7"><rect x="24" y="31" width="92" height="18" rx="4"/><path d="M31 49V93Q31 98 36 98H104Q109 98 109 93V49"/><path stroke="#ffe49c" d="M70 98V31C47 31 33 20 44 11Q55 3 70 31C85 3 96 4 100 14Q102 29 70 31"/><text y="24" x="3" stroke="none" fill="#ffe5a4" font-size="28">✦</text><text x="111" y="22" stroke="none" fill="#ffe5a4" font-size="20">✦</text><text x="119" y="70" stroke="none" fill="#ffe5a4" font-size="18">✦</text></svg><h1 aria-label="Merry Christmas"><canvas width="1800" height="300" id="titleArt"></canvas></h1><hr><strong>是否打开这份圣诞礼物？</strong><small>送给《无尽冬日》的盟友们 · 记得开声音</small><b>打开礼物</b><div id="guide">打开后将手机向左横放，欣赏雪镇全景</div></button></div>
 <audio loop preload="none" ></audio>
-<script src="config.js"></script><script src="animation.js?v=mobile1"></script></html>
+<script src="config.js"></script><script src="animation.js?v=winter-flight2"></script></html>
