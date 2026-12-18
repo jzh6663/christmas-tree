@@ -80,9 +80,42 @@ h1{width:min(94%,355px)}
 #viewer .glint{position:absolute;pointer-events:none;color:#ffe495;text-shadow:0 0 7px #ffae34;line-height:1}
 @keyframes drift{50%{transform:translateY(-4px) rotate(.5deg)}}
 @media(prefers-reduced-motion:reduce){#stage #viewer img,#guide::before{animation:none}}
+
+.winter2 #stage main{will-change:scale,translate}
+.winter2 #stage #tip{display:none}
+.winter2 #stage nav,.winter2 #stage.wide nav{
+ animation:none;left:50%;right:auto;bottom:max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);
+ padding:3px 6px;gap:3px;height:auto;align-items:center;white-space:nowrap;
+ border:1px solid #fff0c435;border-radius:40px;background:linear-gradient(145deg,#152e49aa,#071329ac);
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 3px 18px #0003
+}
+.winter2 #stage nav button,.winter2 #stage #album,.winter2 #stage #togglePhotos{
+ width:42px;height:42px;min-height:0;padding:0;font-size:0;border:1px solid #ffe7ad45;
+ background:#0a1b34a8 var(--glyph) center/21px 21px no-repeat;transform:none;border-radius:50%
+}
+.winter2 #stage nav button{background-color:#07132922;border-color:transparent}
+.winter2 #stage #album{left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top))}
+.winter2 #stage #togglePhotos{left:auto;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}
+.winter2 #stage #zoom{top:62px}
+.winter2 #stage nav button:hover,.winter2 #stage #album:hover,.winter2 #stage #togglePhotos:hover{background-color:#ffe2a428}
+.winter2 #stage :is(nav,#album,#togglePhotos,#zoom){transition:opacity .55s;z-index:2}
+.winter2 .quiet #stage :is(nav,#album,#togglePhotos,#zoom),.winter2 .cinema #stage :is(nav,#album,#togglePhotos,#zoom){
+ opacity:0;pointer-events:none
+}
+.cinema #links,.dedicating #links{pointer-events:none}
+.winter2 #stage button:focus-visible{outline:2px solid #ffe8ac;outline-offset:2px}
+@media(max-height:430px),(orientation:portrait) and (max-width:480px){
+ .winter2 #stage nav button{width:37px;height:36px;background-size:19px}
+ .winter2 #stage nav,.winter2 #stage.wide nav{bottom:max(4px,env(safe-area-inset-bottom));padding:1px 5px}
+}
+
+.winter2 #stage.wide nav button{font-size:0;padding:0;min-height:0}
+.winter2 #stage.wide #album,.winter2 #stage.wide #togglePhotos{font-size:0;padding:0;width:42px}
+.winter2 .cinema #stage nav,.winter2 .cinema #stage #album,.winter2 .cinema #stage #togglePhotos{visibility:hidden}
+.winter2 #stage nav button[hidden]{display:none}
 </style>
 <div id="stage"><main><canvas id="scene"></canvas><div id="links"></div></main><div id="tip">致并肩度过寒冬的朋友们</div><button id="album">查看相册</button><button id="togglePhotos">隐藏照片</button><button id="zoom">看近景</button><nav><button id="replay">重看开场</button><button id="sound">暂停音乐</button><button id="again">暂停星轨</button></nav>
 <canvas id="snow"></canvas><div id="viewer" role="dialog" aria-label="圣诞回忆" hidden><button id="close" aria-label="关闭">×</button><img alt="圣诞回忆"><div><button id="prev" aria-label="上一张">←</button><span></span><button id="next" aria-label="下一张">→</button></div></div>
 </div><div id="veil"><button id="box" aria-label="打开圣诞礼物"><svg viewBox="0 0 140 105" fill="none" stroke="#cce6f5" stroke-width="2.7"><rect x="24" y="31" width="92" height="18" rx="4"/><path d="M31 49V93Q31 98 36 98H104Q109 98 109 93V49"/><path stroke="#ffe49c" d="M70 98V31C47 31 33 20 44 11Q55 3 70 31C85 3 96 4 100 14Q102 29 70 31"/><text y="24" x="3" stroke="none" fill="#ffe5a4" font-size="28">✦</text><text x="111" y="22" stroke="none" fill="#ffe5a4" font-size="20">✦</text><text x="119" y="70" stroke="none" fill="#ffe5a4" font-size="18">✦</text></svg><h1 aria-label="Merry Christmas"><canvas width="1800" height="300" id="titleArt"></canvas></h1><hr><strong>是否打开这份圣诞礼物？</strong><small>送给《无尽冬日》的盟友们 · 记得开声音</small><b>打开礼物</b><div id="guide">打开后将手机向左横放，欣赏雪镇全景</div></button></div>
 <audio loop preload="none" ></audio>
-<script src="config.js"></script><script src="animation.js?v=winter-dawn5"></script></html>
+<script src="config.js"></script><script src="animation.js?v=winter-crystal20"></script></html>
