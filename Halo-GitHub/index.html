@@ -113,6 +113,10 @@ h1{width:min(94%,355px)}
 .winter2 #stage.wide #album,.winter2 #stage.wide #togglePhotos{font-size:0;padding:0;width:42px}
 .winter2 .cinema #stage nav,.winter2 .cinema #stage #album,.winter2 .cinema #stage #togglePhotos{visibility:hidden}
 .winter2 #stage nav button[hidden]{display:none}
+/* Keep the gift controls sized to one row even when the wide layout sets bottom. */
+.winter2 #stage.gifting nav,.winter2 #stage.gifting.wide nav{
+ top:max(8px,env(safe-area-inset-top));bottom:auto;height:max-content;flex-wrap:nowrap
+}
 </style><link rel="stylesheet" href="gifts.css?v=1">
 <div id="stage"><main><canvas id="scene"></canvas><div id="links"></div></main><div id="tip">致并肩度过寒冬的朋友们</div><button id="album">查看相册</button><button id="togglePhotos">隐藏照片</button><button id="zoom">看近景</button><nav><button id="replay">重看开场</button><button id="sound">暂停音乐</button><button id="again">暂停星轨</button></nav>
 <canvas id="snow"></canvas><div id="viewer" role="dialog" aria-label="圣诞回忆" hidden><button id="close" aria-label="关闭">×</button><img alt="圣诞回忆"><div><button id="prev" aria-label="上一张">←</button><span></span><button id="next" aria-label="下一张">→</button></div></div>
